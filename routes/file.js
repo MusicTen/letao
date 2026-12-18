@@ -1,39 +1,33 @@
-/**
- * Created by cena on 2016/4/18.
- */
-var express = require('express'),
-    formidable = require('formidable'),
-    fs = require('fs'),
-    router = express.Router();
+'use strict';
 
+const express = require('express');
+const {IncomingForm} = require('formidable');
+const fs = require('node:fs');
+const path = require('node:path');
+const router = express.Router();
 
-
-router.post('/files',function (req, res) {
-    //创建表单上传
-    var form = new formidable.IncomingForm();
-    //设置编辑
-    form.encoding = 'utf-8';
-    //设置文件存储路径
-    form.uploadDir = "public/files";
-    //保留后缀
-    form.keepExtensions = true;
-    //设置单文件大小限制
-    form.maxFieldsSize = 2 * 1024 * 1024;
-    //form.maxFields = 1000;  设置所以文件的大小总和
-    form.parse(req, function(err, fields, files) {
-        var file= files.filename;
-        fs.rename(file.path,'public\\files\\'+file.name, function(err){
-            if(err){
-                throw err;
-            }
-        })
-        res.json({success: "true"});
+router.post('/files', function (req, res) {
+    const uploadDir = path.join(__dirname, '..', 'public', 'files');
+    const fail = (status = 500) => res.status(status).json({error: 403, message: '文件保存异常！'});
+    fs.mkdir(uploadDir, {recursive: true}, err => {
+        if (err) return fail();
+        const form = new IncomingForm({
+            uploadDir,
+            maxFiles: 1,
+            maxFileSize: 2 * 1024 * 1024,
+            filter: part => part.name === 'filename' && Boolean(part.originalFilename)
+        });
+        form.parse(req, (error, fields, files) => {
+            const file = !error && files.filename && files.filename[0];
+            if (!file) return fail(error ? error.httpCode : 400);
+            const name = path.win32.basename(file.originalFilename);
+            if (!name || name === '.' || name === '..') return fail(400);
+            fs.rename(file.filepath, path.join(uploadDir, name), renameError => {
+                if (renameError) return fail();
+                res.json({success: 'true'});
+            });
+        });
     });
-
-    return;
-
-
-
 });
 
-module.exports=router;
+module.exports = router;

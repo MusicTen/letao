@@ -3,11 +3,8 @@ var express = require('express'),
     router = express.Router(),
     Product = require('../models/product.js'),
     ProPic = require('../models/proPic.js'),
-    fs = require('fs'),
-    path = require('path'),
-    formidable = require('formidable'),
+    picture = require('./picture'),
     moment = require('moment'),
-    uuid = require('node-uuid'),
     Page = require('../models/page.js');
 
 function checkRootLogin(req, res, next) {
@@ -100,32 +97,7 @@ router.get("/queryProductDetailList", function (req, res) {
         })
     })
 });
-router.post("/addProductPic", function (req, res) {
-    console.log('===============');
-    //创建表单上传
-    var form = new formidable.IncomingForm();
-    //设置编辑
-    form.encoding = 'utf-8';
-    //设置文件存储路径
-    form.uploadDir = "public/upload/product";
-    //保留后缀
-    form.keepExtensions = true;
-    //设置单文件大小限制 2m
-    form.maxFieldsSize = 2 * 1024 * 1024;
-    //form.maxFields = 1000;  设置所以文件的大小总和
-    form.parse(req, function (err, fields, files) {
-        for (let i = 1; i < 4; i++) {
-            var file = files['pic' + i];
-            if (!file || file.name == "") break;
-            let picName = uuid.v1() + path.extname(file.name);
-            fs.rename(file.path, 'public\\upload\\product\\' + picName, function (err) {
-                if (err) res.send({"error": 403, "message": "图片保存异常！"});
-                res.send({"picName": picName, "picAddr": '/upload/product/' + picName});
-
-            })
-        }
-    });
-});
+router.post("/addProductPic", picture("product"));
 router.post("/addProduct", checkRootLogin);
 
 var addPic = function (picName, picAddr, id) {

@@ -98,6 +98,10 @@ $(function () {
   // jquery-fileupload 对文件的上传提交进行了封装, 每次选择完图片后, 就会向接口发送请求上传图片
   $("#fileupload").fileupload({
     dataType: "json",
+    fail: function (e, data) {
+      var response = data.jqXHR && data.jqXHR.responseJSON;
+      window.alert((response && response.message) || '图片上传失败，请重试');
+    },
     //e：事件对象
     //data：图片上传后的对象，通过data.result.picAddr可以获取上传后的图片地址
     done: function (e, data) {

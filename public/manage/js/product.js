@@ -128,6 +128,10 @@ $(function() {
   $('#fileupload').fileupload({
     // 返回数据类型
     dataType: "json",
+    fail: function (e, data) {
+      var response = data.jqXHR && data.jqXHR.responseJSON;
+      window.alert((response && response.message) || '图片上传失败，请重试');
+    },
     // 上传完图片, 响应的回调函数配置
     // 每一张图片上传, 都会响应一次
     done: function( e, data ) {

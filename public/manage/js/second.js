@@ -88,6 +88,10 @@ $(function() {
   $('#fileupload').fileupload({
     // 指定数据类型为 json
     dataType: "json",
+    fail: function (e, data) {
+      var response = data.jqXHR && data.jqXHR.responseJSON;
+      window.alert((response && response.message) || '图片上传失败，请重试');
+    },
     // done, 当图片上传完成, 响应回来时调用
     done: function( e, data ) {
       console.log( data )

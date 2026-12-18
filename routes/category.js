@@ -1,10 +1,7 @@
 'use strict'
 var express = require('express'),
     router = express.Router(),
-    formidable = require('formidable'),
-    fs = require('fs'),
-    path = require('path'),
-    uuid = require('node-uuid'),
+    picture = require('./picture'),
     Category = require('../models/category.js'),
     Brand = require('../models/brand.js'),
     Page = require('../models/page.js');
@@ -79,30 +76,7 @@ router.get("/queryTopCategoryPaging", function (req, res) {
     })
 });
 router.post("/addSecondCategoryPic", checkRootLogin)
-router.post("/addSecondCategoryPic", function (req, res) {
-    //创建表单上传
-    var form = new formidable.IncomingForm();
-    //设置编辑
-    form.encoding = 'utf-8';
-    //设置文件存储路径
-    form.uploadDir = "public/upload/brand";
-    //保留后缀
-    form.keepExtensions = true;
-    //设置单文件大小限制 2m
-    form.maxFieldsSize = 2 * 1024 * 1024;
-    //form.maxFields = 1000;  设置所以文件的大小总和
-    form.parse(req, function (err, fields, files) {
-        var file = files.pic1;
-        let picName = uuid.v1() + path.extname(file.name);
-        fs.rename(file.path, 'public\\upload\\brand\\' + picName, function (err) {
-            if (err) return res.send({ "error": 403, "message": "图片保存异常！" });
-
-            res.send({ "picAddr": '/upload/brand/' + picName });
-
-
-        });
-    });
-});
+router.post("/addSecondCategoryPic", picture("brand"));
 router.post("/addSecondCategory", checkRootLogin)
 router.post("/addSecondCategory", function (req, res) {
 

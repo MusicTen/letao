@@ -62,6 +62,10 @@ $(function(){
   // 4. 进行 jquery-fileupload 实例化, 里面配置图片上传后的回调函数
   $("#fileupload").fileupload({
     dataType:"json",
+    fail: function (e, data) {
+      var response = data.jqXHR && data.jqXHR.responseJSON;
+      window.alert((response && response.message) || '图片上传失败，请重试');
+    },
     //文件上传完成时，会执行的回调函数，通过这个函数就能获取到图片的地址
     //第二个参数就有上传的结果 data.result
     done:function (e, data) {
